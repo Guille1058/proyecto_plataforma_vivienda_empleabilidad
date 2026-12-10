@@ -269,9 +269,9 @@ Las skills están en `skills/`, una carpeta por skill con su `SKILL.md`. Cárgal
 
 | Skill | Cuándo usarla |
 |---|---|
-| *(se completa en la sesión 2)* | |
-| | |
-| | |
+| `verificar-calculo` (propia, `skills/verificar-calculo/SKILL.md`) | En toda tarea que cree o cambie el cálculo, guarde escenarios o muestre estadísticas (T8, T9, T10, T12, T13, T15) y al repetir comprobaciones de tareas anteriores. Usa los casos A–D. |
+| *(pendiente)* | |
+| *(pendiente)* | |
 
 El detalle y el efecto de cada skill se documentan en `SKILLS.md`.
 

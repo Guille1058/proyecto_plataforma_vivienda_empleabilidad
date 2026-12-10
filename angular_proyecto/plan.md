@@ -17,6 +17,7 @@
   - Comprobado: el equipo eligió mover la API a `public/api/escenarios.php` (config/ y sql/ quedan fuera de public/). Anotado en AGENTS.md apartados 5 y 8; carpeta `api/` movida a `public/api/`; rutas de T7 y T8 actualizadas. `php -S localhost:8000 -t public` sirve `/api/` (comprobado con curl).
 - [ ] T4. Crear la skill propia `skills/verificar-calculo/SKILL.md` con los casos A–D y los pasos para comprobarlos en navegador y en API.
   - Aceptación: el fichero existe, lista los casos A–D con sus resultados esperados y la skill queda documentada en AGENTS.md, apartado 12.
+  - Comprobado: existe `skills/verificar-calculo/SKILL.md` con frontmatter (name, description) y los 4 casos A–D; resultados esperados recalculados en Python y PHP (120, 150, 78, mensaje de error; dashboard 348/116; comparación 200/120). El `grep` de números sueltos que propone la skill detecta `0.10` en un fichero de prueba. Añadida en AGENTS.md apartado 12.
 
 ## Fase 2. Datos
 
