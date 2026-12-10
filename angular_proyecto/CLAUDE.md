@@ -126,13 +126,13 @@ Estadísticas esperadas en el dashboard con A, B y C guardados: **3 escenarios, 
 ├── public/
 │   ├── index.html          ← simulador (H1, H2, H3)
 │   ├── dashboard.html      ← estadísticas (H4)
+│   ├── api/
+│   │   └── escenarios.php  ← GET para listar, POST para guardar
 │   ├── css/
 │   │   └── estilos.css     ← estilos globales y responsive
 │   └── js/
 │       ├── simulador.js    ← cálculo y comparación
 │       └── dashboard.js    ← estadísticas y gráfico con canvas
-├── api/
-│   └── escenarios.php      ← GET para listar, POST para guardar
 ├── config/
 │   └── db.php              ← conexión PDO; lee DB_USER y DB_PASS de variables de entorno
 └── sql/
@@ -140,9 +140,9 @@ Estadísticas esperadas en el dashboard con A, B y C guardados: **3 escenarios, 
 ```
 
 - Cada fichero va en su carpeta según este árbol. **No crees ficheros ni carpetas que no estén aquí sin preguntar.**
-- `api/escenarios.php` responde siempre JSON (`Content-Type: application/json`) con códigos HTTP correctos: 200, 201, 400, 405, 500.
+- `public/api/escenarios.php` responde siempre JSON (`Content-Type: application/json`) con códigos HTTP correctos: 200, 201, 400, 405, 500.
 
-> ⚠️ **Decisión pendiente del equipo:** con `php -S localhost:8000 -t public` solo se sirve la carpeta `public/`, así que `/api/escenarios.php` **no es accesible** desde el navegador. Hasta que el equipo lo decida y lo anote aquí, el agente **no debe resolverlo por su cuenta**. Al llegar a la primera tarea que llame a la API, debe parar y preguntar.
+> ✅ **Decisión del equipo (T3, 10/12/2026):** la API vive en `public/api/escenarios.php` para que `php -S localhost:8000 -t public` la sirva en `http://localhost:8000/api/escenarios.php`. `config/` y `sql/` se quedan **fuera** de `public/` para que no sean accesibles desde el navegador. La API carga la conexión con `require __DIR__ . '/../../config/db.php';`. No se usa router ni se cambia el comando de arranque.
 
 ---
 
@@ -197,8 +197,8 @@ Estadísticas esperadas en el dashboard con A, B y C guardados: **3 escenarios, 
 | Configurar la conexión | Definir las variables de entorno `DB_USER` y `DB_PASS` (p. ej. `export DB_USER=usuario DB_PASS=clave` en Linux/macOS, o `$env:DB_USER="usuario"` en PowerShell). **Nunca escribirlas en el código.** |
 | Arrancar la aplicación | `php -S localhost:8000 -t public` |
 | Compilar | No aplica. No hay paso de compilación. |
-| Comprobar sintaxis PHP | `php -l api/escenarios.php` y `php -l config/db.php` |
-| Probar la API: listar | `curl -s http://localhost:8000/api/escenarios.php` (cuando el equipo haya resuelto la ruta, apartado 5) |
+| Comprobar sintaxis PHP | `php -l public/api/escenarios.php` y `php -l config/db.php` |
+| Probar la API: listar | `curl -s http://localhost:8000/api/escenarios.php` |
 | Probar la API: guardar | `curl -s -X POST -H "Content-Type: application/json" -d '{"nombre":"Caso A","precio_vivienda":200000,"ingresos_mensuales":2000,"gastos_mensuales":1500}' http://localhost:8000/api/escenarios.php` |
 | Ver los datos guardados | `mysql -u root -p -e "SELECT * FROM simulador_ahorro.escenarios;"` |
 | Probar en el navegador | Abrir `http://localhost:8000` y `http://localhost:8000/dashboard.html` |
