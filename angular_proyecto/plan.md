@@ -6,8 +6,9 @@
 
 ## Fase 1. Preparación
 
-- [ ] T1. Crear la estructura de carpetas de AGENTS.md (apartado 5) y `public/index.html` con el título del simulador.
+- [x] T1. Crear la estructura de carpetas de AGENTS.md (apartado 5) y `public/index.html` con el título del simulador.
   - Aceptación: `php -S localhost:8000 -t public` arranca y http://localhost:8000 muestra la página con el título «Simulador de ahorro para la entrada».
+  - Comprobado: `php -S localhost:8000 -t public` arranca (PHP 8.2.12); `curl http://localhost:8000` devuelve HTTP 200 con `<title>` y `<h1>` «Simulador de ahorro para la entrada». Existen skills/, public/css, public/js, api/, config/ y sql/ (vacías, git no las versiona hasta que tengan ficheros). Vista en navegador: pendiente de verificar por el equipo.
 - [ ] T2. Crear `public/css/estilos.css` con las variables de color de `:root` (apartado 6) y los estilos base mobile-first, enlazados desde index.html.
   - Aceptación: en DevTools, el fondo de la página es `#F8FAFC` y `--color-primary` existe en `:root`.
 - [ ] T3. (Equipo) Decidir cómo se sirve `/api/escenarios.php` con `php -S … -t public` y anotar la decisión en AGENTS.md, apartado 5.
