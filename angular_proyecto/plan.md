@@ -15,9 +15,12 @@
 - [x] T3. (Equipo) Decidir cómo se sirve `/api/escenarios.php` con `php -S … -t public` y anotar la decisión en AGENTS.md, apartado 5.
   - Aceptación: AGENTS.md, apartado 5, deja escrita la ruta elegida y el equipo marca esta casilla. **Bloquea T7 y T8.**
   - Comprobado: el equipo eligió mover la API a `public/api/escenarios.php` (config/ y sql/ quedan fuera de public/). Anotado en AGENTS.md apartados 5 y 8; carpeta `api/` movida a `public/api/`; rutas de T7 y T8 actualizadas. `php -S localhost:8000 -t public` sirve `/api/` (comprobado con curl).
-- [ ] T4. Crear la skill propia `skills/verificar-calculo/SKILL.md` con los casos A–D y los pasos para comprobarlos en navegador y en API.
+- [x] T4. Crear la skill propia `skills/verificar-calculo/SKILL.md` con los casos A–D y los pasos para comprobarlos en navegador y en API.
   - Aceptación: el fichero existe, lista los casos A–D con sus resultados esperados y la skill queda documentada en AGENTS.md, apartado 12.
   - Comprobado: existe `skills/verificar-calculo/SKILL.md` con frontmatter (name, description) y los 4 casos A–D; resultados esperados recalculados en Python y PHP (120, 150, 78, mensaje de error; dashboard 348/116; comparación 200/120). El `grep` de números sueltos que propone la skill detecta `0.10` en un fichero de prueba. Añadida en AGENTS.md apartado 12.
+- [x] T4b. Añadir las skills `accessibility-review` (de terceros, revisada) y `revision-seguridad` (propia) en `skills/` y referenciarlas en AGENTS.md, apartado 12.
+  - Aceptación: existen `skills/accessibility-review/SKILL.md` (con nota de origen y revisión) y `skills/revision-seguridad/SKILL.md` (puntos del apartado 9 con comandos); la tabla del apartado 12 indica cuándo usar cada una.
+  - Comprobado: `accessibility-review` copiada del plugin `design` v1.2.0 de Anthropic y leída entera (solo instrucciones, sin scripts); añadidas nota de origen y sección de adaptación al proyecto. Los `grep` de `revision-seguridad` detectan, en ficheros de prueba, SQL concatenado, contraseña escrita, `innerHTML` con datos, `getMessage()` y falta de `strict_types`. Apartado 12 de AGENTS.md actualizado con las 3 skills.
 
 ## Fase 2. Datos
 
@@ -53,12 +56,12 @@
 
 - [ ] T17. Aplicar el diseño de escritorio con `@media (min-width: 768px)`, botones de 44 × 44 px y tarjetas con `border-radius: 12px` y la sombra del apartado 6.
   - Aceptación: a 375 px y a 1280 px todo es visible y usable, sin scroll horizontal. Pendiente de verificar por el equipo (DevTools).
-- [ ] T18. Revisar contraste y accesibilidad: cada par texto/fondo supera 4,5:1, focus visible, etiquetas en todos los campos y errores con texto (usar skill de accesibilidad si la hay).
+- [ ] T18. Revisar contraste y accesibilidad: cada par texto/fondo supera 4,5:1, focus visible, etiquetas en todos los campos y errores con texto. Usar la skill `accessibility-review`.
   - Aceptación: WebAIM Contrast Checker da más de 4,5:1 en todos los pares del apartado 6. Pendiente de verificar por el equipo. Anotar la skill usada en SKILLS.md.
 
 ## Fase 5. Cierre
 
-- [ ] T19. Revisar seguridad y consola: no hay `innerHTML` con datos de usuario, no se muestran errores técnicos y no hay errores en consola en ninguna pantalla.
+- [ ] T19. Revisar seguridad y consola: no hay `innerHTML` con datos de usuario, no se muestran errores técnicos y no hay errores en consola en ninguna pantalla. Usar la skill `revision-seguridad` (todos los puntos).
   - Aceptación: `grep -rn "innerHTML" public/js` no muestra datos de usuario; forzar un error de base de datos devuelve el mensaje genérico; consola sin errores en rojo. Pendiente de verificar por el equipo para la consola.
 - [ ] T20. (Equipo) Completar `README.md` (instalación y arranque con los comandos del apartado 8) y `SKILLS.md` (cada skill con su efecto real). Repetir el arranque desde cero para comprobar el README.
   - Aceptación: siguiendo solo el README se arranca la app; SKILLS.md tiene una fila por skill usada. `git log --oneline` muestra un commit por tarea.
