@@ -154,8 +154,10 @@ Estadísticas esperadas en el dashboard con A, B y C guardados: **3 escenarios, 
 | Texto principal | `#0F172A` |
 | Principal (botones y enlaces), texto blanco encima | `#2563EB` |
 | Error | `#DC2626` |
-| Éxito | `#16A34A` |
+| Éxito | `#15803D` (antes `#16A34A`, ver nota) |
 | Acento (**solo decorativo, nunca para texto**) | `#F59E0B` |
+
+> ✅ **Decisión del equipo (T10, 10/12/2026):** el verde de la ficha (`#16A34A`) solo daba 3,15:1 sobre el fondo y no cumplía el contraste de 4,5:1. Se sustituye por `#15803D` (4,79:1 sobre `#F8FAFC`, 5,02:1 con texto blanco encima).
 
 - Define los colores como variables CSS en `:root` (`--color-bg`, `--color-text`, `--color-primary`, `--color-error`, `--color-success`, `--color-accent`). No escribas códigos de color sueltos en otras reglas.
 - **Tipografía:** `font-family: Inter, system-ui, sans-serif;`

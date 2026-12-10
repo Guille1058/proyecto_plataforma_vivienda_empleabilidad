@@ -138,7 +138,7 @@ Cuándo usarla: en **T17** y **T18**, y al revisar cualquier pantalla nueva (`in
 Reglas del proyecto que manda sobre la guía general (AGENTS.md, apartado 6):
 
 - Contraste **> 4,5:1 en todo par texto/fondo**, también en texto grande (más estricto que el 3:1 de WCAG para texto grande).
-- Pares a comprobar: texto `#0F172A` sobre fondo `#F8FAFC`; blanco sobre principal `#2563EB`; enlace `#2563EB` sobre fondo; error `#DC2626` y éxito `#16A34A` sobre fondo. El acento `#F59E0B` nunca lleva texto.
+- Pares a comprobar: texto `#0F172A` sobre fondo `#F8FAFC`; blanco sobre principal `#2563EB`; enlace `#2563EB` sobre fondo; error `#DC2626` y éxito `#15803D` sobre fondo. El acento `#F59E0B` nunca lleva texto.
 - Botones de mínimo 44 × 44 px; `<label>` visible con `for`/`id` en cada campo (no solo placeholder); errores y éxitos con texto, no solo color.
 - Comprobar a 375 px y 1280 px sin scroll horizontal, y con zoom al 200 %.
 - El `<canvas>` del dashboard necesita una alternativa en texto (p. ej. `aria-label` o los mismos datos en una tabla o lista).

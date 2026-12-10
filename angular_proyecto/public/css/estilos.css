@@ -1,5 +1,6 @@
 /* Estilos globales del simulador. Diseño mobile-first:
-   los estilos base son para móvil; el escritorio (min-width: 768px) se añade en T17. */
+   los estilos base son para móvil; el escritorio se añade al final, en el bloque
+   @media (min-width: 768px) de T17. */
 
 /* Paleta del apartado 6 de AGENTS.md. No usar códigos de color sueltos fuera de aquí. */
 :root {
@@ -7,9 +8,10 @@
   --color-text: #0F172A;
   --color-primary: #2563EB;
   --color-error: #DC2626;
-  --color-success: #16A34A;
+  --color-success: #15803D; /* antes #16A34A: no llegaba a 4,5:1 */
   --color-accent: #F59E0B; /* solo decorativo, nunca para texto */
   --color-on-primary: #FFFFFF; /* texto blanco sobre el color principal */
+  --color-surface: #FFFFFF; /* fondo de tarjetas y campos (mismo blanco) */
 
   --radius-card: 12px;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -66,4 +68,313 @@ button:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* --- Formulario del simulador (T10) --- */
+
+.scenario-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: var(--min-touch);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-text);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.scenario-form button {
+  width: 100%;
+  font-weight: 600;
+}
+
+/* --- Resultado (T10) ---
+   El texto del resultado va en color normal y el color de estado se usa en la barra lateral
+   (azul si hay resultado, rojo si no se puede ahorrar). */
+
+.result {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border-left: 4px solid var(--color-primary);
+}
+
+.result__title {
+  font-size: 1.125rem;
+  margin: 0 0 0.5rem;
+}
+
+.result__message {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.result__detail {
+  margin: 0;
+}
+
+.result--error {
+  border-left-color: var(--color-error);
+}
+
+.result--error .result__message {
+  color: var(--color-error);
+}
+
+/* --- Errores de validación (T11) ---
+   Siempre con texto, no solo color. El rojo de error da 4,62:1 sobre el fondo. */
+
+.field-error {
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+/* --- Mensaje al guardar (T13) ---
+   Siempre con texto: verde de éxito (4,79:1) o rojo de error (4,62:1) sobre el fondo. */
+
+.save-message {
+  margin: 0.75rem 0 0;
+  font-weight: 600;
+}
+
+.save-message--success {
+  color: var(--color-success);
+}
+
+.save-message--error {
+  color: var(--color-error);
+}
+
+/* --- Comparación de escenarios (T12) --- */
+
+/* Botón secundario: borde y texto en el color principal (4,94:1 sobre el fondo) */
+.button-secondary {
+  width: 100%; /* móvil: fácil de pulsar; en escritorio se ajusta al texto */
+  margin-top: 1rem;
+  background-color: transparent;
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  font-weight: 600;
+}
+
+.button-secondary[aria-disabled="true"] {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.comparison {
+  margin: 1.5rem 0;
+}
+
+/* Móvil: tarjetas una debajo de otra */
+.comparison__list {
+  display: grid;
+  gap: 1rem;
+}
+
+.comparison-card,
+.saved-card {
+  padding: 1rem;
+  border: 2px solid transparent;
+}
+
+.comparison-card__title {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere; /* nombres largos sin romper el ancho */
+}
+
+.comparison-card__months {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+}
+
+.comparison-card__detail {
+  margin: 0;
+}
+
+/* El más realista: borde y texto «✔ Más realista» en verde de éxito (4,79:1) */
+.comparison-card--best {
+  border-color: var(--color-success);
+}
+
+.comparison-card__badge {
+  margin: 0.5rem 0 0;
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.comparison__summary {
+  font-weight: 600;
+}
+
+/* --- Escenarios guardados (T14) ---
+   Reutiliza el aspecto de las tarjetas de la comparación (.comparison-card__*). */
+
+.saved {
+  margin: 1.5rem 0;
+}
+
+.saved__list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved__status--error {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* --- Navegación entre páginas (T15) ---
+   Enlace con zona táctil de 44 px de alto, en el color principal (4,94:1 sobre el fondo). */
+
+.page-nav {
+  margin-bottom: 0.5rem;
+}
+
+.page-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch);
+  font-weight: 600;
+}
+
+/* --- Dashboard: estadísticas (T15) --- */
+
+.dashboard-stats {
+  margin: 1.5rem 0;
+}
+
+/* Móvil: una tarjeta debajo de otra */
+.stats {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.stat-card {
+  padding: 1rem;
+}
+
+.stat-card__label {
+  font-weight: 600;
+}
+
+.stat-card__value {
+  margin: 0.25rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+/* --- Dashboard: gráfico de barras (T16) ---
+   El contenedor no lleva padding: dashboard.js usa su ancho (clientWidth) como ancho del canvas. */
+
+.dashboard-chart {
+  margin: 1.5rem 0;
+}
+
+.chart-container {
+  width: 100%;
+}
+
+.chart-container canvas {
+  display: block;
+  max-width: 100%;
+}
+
+/* --- Tarjetas (T17) ---
+   Aspecto común del apartado 6: esquinas de 12px, sombra suave y fondo blanco para que la
+   sombra se distinga del fondo de la página. Contraste sobre blanco: texto 17,85:1,
+   principal 5,17:1, error 4,83:1, éxito 5,02:1. */
+
+.result,
+.comparison-card,
+.saved-card,
+.stat-card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background-color: var(--color-surface);
+}
+
+/* --- Escritorio (T17) ---
+   Todo lo que cambia a partir de 768px está en este bloque. */
+
+@media (min-width: 768px) {
+  main {
+    max-width: 60rem;
+    padding: 2rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  /* Formulario como tarjeta, con los campos en dos columnas */
+  .scenario-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+    align-items: start;
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    background-color: var(--color-surface);
+  }
+
+  .scenario-form button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: auto;
+    min-width: 12rem;
+  }
+
+  .result {
+    padding: 1.5rem;
+  }
+
+  /* Botones secundarios en fila, ajustados a su texto */
+  .button-secondary {
+    width: auto;
+    margin-right: 0.75rem;
+  }
+
+  /* Comparación y guardados en dos columnas; estadísticas en tres */
+  .comparison__list,
+  .saved__list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .stat-card {
+    padding: 1.25rem 1.5rem;
+  }
 }
