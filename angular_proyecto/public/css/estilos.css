@@ -309,3 +309,19 @@ input[aria-invalid="true"] {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* --- Dashboard: gráfico de barras (T16) ---
+   El contenedor no lleva padding: dashboard.js usa su ancho (clientWidth) como ancho del canvas. */
+
+.dashboard-chart {
+  margin: 1.5rem 0;
+}
+
+.chart-container {
+  width: 100%;
+}
+
+.chart-container canvas {
+  display: block;
+  max-width: 100%;
+}
