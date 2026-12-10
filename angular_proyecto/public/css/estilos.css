@@ -1,5 +1,6 @@
 /* Estilos globales del simulador. Diseño mobile-first:
-   los estilos base son para móvil; el escritorio (min-width: 768px) se añade en T17. */
+   los estilos base son para móvil; el escritorio se añade al final, en el bloque
+   @media (min-width: 768px) de T17. */
 
 /* Paleta del apartado 6 de AGENTS.md. No usar códigos de color sueltos fuera de aquí. */
 :root {
@@ -10,6 +11,7 @@
   --color-success: #15803D; /* antes #16A34A: no llegaba a 4,5:1 */
   --color-accent: #F59E0B; /* solo decorativo, nunca para texto */
   --color-on-primary: #FFFFFF; /* texto blanco sobre el color principal */
+  --color-surface: #FFFFFF; /* fondo de tarjetas y campos (mismo blanco) */
 
   --radius-card: 12px;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -93,7 +95,7 @@ input {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-text);
   border-radius: 8px;
-  background-color: var(--color-on-primary);
+  background-color: var(--color-surface);
   color: var(--color-text);
   font: inherit;
 }
@@ -111,8 +113,6 @@ input {
   margin: 1.5rem 0;
   padding: 1rem;
   border-left: 4px solid var(--color-primary);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 
 .result__title {
@@ -171,6 +171,7 @@ input[aria-invalid="true"] {
 
 /* Botón secundario: borde y texto en el color principal (4,94:1 sobre el fondo) */
 .button-secondary {
+  width: 100%; /* móvil: fácil de pulsar; en escritorio se ajusta al texto */
   margin-top: 1rem;
   background-color: transparent;
   color: var(--color-primary);
@@ -197,8 +198,6 @@ input[aria-invalid="true"] {
 .saved-card {
   padding: 1rem;
   border: 2px solid transparent;
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 
 .comparison-card__title {
@@ -252,14 +251,6 @@ input[aria-invalid="true"] {
   font-weight: 600;
 }
 
-/* Escritorio: las tarjetas en dos columnas */
-@media (min-width: 768px) {
-  .comparison__list,
-  .saved__list {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 /* --- Navegación entre páginas (T15) ---
    Enlace con zona táctil de 44 px de alto, en el color principal (4,94:1 sobre el fondo). */
 
@@ -289,8 +280,6 @@ input[aria-invalid="true"] {
 
 .stat-card {
   padding: 1rem;
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 
 .stat-card__label {
@@ -301,13 +290,6 @@ input[aria-invalid="true"] {
   margin: 0.25rem 0 0;
   font-size: 1.75rem;
   font-weight: 700;
-}
-
-/* Escritorio: las tres tarjetas en fila */
-@media (min-width: 768px) {
-  .stats {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 /* --- Dashboard: gráfico de barras (T16) ---
@@ -324,4 +306,75 @@ input[aria-invalid="true"] {
 .chart-container canvas {
   display: block;
   max-width: 100%;
+}
+
+/* --- Tarjetas (T17) ---
+   Aspecto común del apartado 6: esquinas de 12px, sombra suave y fondo blanco para que la
+   sombra se distinga del fondo de la página. Contraste sobre blanco: texto 17,85:1,
+   principal 5,17:1, error 4,83:1, éxito 5,02:1. */
+
+.result,
+.comparison-card,
+.saved-card,
+.stat-card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background-color: var(--color-surface);
+}
+
+/* --- Escritorio (T17) ---
+   Todo lo que cambia a partir de 768px está en este bloque. */
+
+@media (min-width: 768px) {
+  main {
+    max-width: 60rem;
+    padding: 2rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  /* Formulario como tarjeta, con los campos en dos columnas */
+  .scenario-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+    align-items: start;
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    background-color: var(--color-surface);
+  }
+
+  .scenario-form button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: auto;
+    min-width: 12rem;
+  }
+
+  .result {
+    padding: 1.5rem;
+  }
+
+  /* Botones secundarios en fila, ajustados a su texto */
+  .button-secondary {
+    width: auto;
+    margin-right: 0.75rem;
+  }
+
+  /* Comparación y guardados en dos columnas; estadísticas en tres */
+  .comparison__list,
+  .saved__list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .stat-card {
+    padding: 1.25rem 1.5rem;
+  }
 }

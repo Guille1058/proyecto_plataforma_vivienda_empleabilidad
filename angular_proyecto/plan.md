@@ -66,8 +66,9 @@
 
 ## Fase 4. Diseño
 
-- [ ] T17. Aplicar el diseño de escritorio con `@media (min-width: 768px)`, botones de 44 × 44 px y tarjetas con `border-radius: 12px` y la sombra del apartado 6.
+- [x] T17. Aplicar el diseño de escritorio con `@media (min-width: 768px)`, botones de 44 × 44 px y tarjetas con `border-radius: 12px` y la sombra del apartado 6.
   - Aceptación: a 375 px y a 1280 px todo es visible y usable, sin scroll horizontal. Pendiente de verificar por el equipo (DevTools).
+  - Comprobado: skill `accessibility-review` con Chrome headless en `index.html` (con resultado, comparación y guardados a la vista) y `dashboard.html` a 375, 640 (= 1280 px con zoom al 200 %) y 1280 px: sin scroll horizontal ni elementos fuera de pantalla; todos los botones y enlaces de navegación miden ≥ 44 × 44 px; todas las tarjetas (resultado, comparación, guardados, estadísticas y formulario en escritorio) con `border-radius` 12px, sombra `0 1px 3px rgba(0,0,0,0.1)` y fondo blanco; en escritorio formulario en dos columnas, botones en fila y estadísticas en una línea; contraste sobre el blanco de las tarjetas: texto 17,85, principal 5,17, error 4,83 y éxito 5,02 (> 4,5:1); colores solo en `:root`; sin errores de consola; pruebas de T10–T16 repetidas. Filas de prueba borradas (se conservan los escenarios «A» y «B» que había en la base). Revisión en vuestro navegador con DevTools: pendiente de verificar por el equipo.
 - [ ] T18. Revisar contraste y accesibilidad: cada par texto/fondo supera 4,5:1, focus visible, etiquetas en todos los campos y errores con texto. Usar la skill `accessibility-review`.
   - Aceptación: WebAIM Contrast Checker da más de 4,5:1 en todos los pares del apartado 6. Pendiente de verificar por el equipo. Anotar la skill usada en SKILLS.md.
 
