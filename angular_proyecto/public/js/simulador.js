@@ -191,15 +191,18 @@ function showResult(name, housePrice, monthlyIncome, monthlyExpenses) {
       // Sin nombre, se identifica por su ahorro (p. ej. «Ahorro de 300 €/mes»)
       name: name || `Ahorro de ${formatCurrency(monthlySavings)}/mes`,
       housePrice,
+      monthlyIncome,
+      monthlyExpenses,
       monthlySavings,
       months,
     };
   }
 
-  // Solo se puede comparar un escenario con resultado
+  // Solo se puede comparar o guardar un escenario con resultado
   addButton.hidden = scenario === null;
   addButton.disabled = false;
   addButton.textContent = 'Añadir a la comparación';
+  resetSaveControls(scenario === null);
   resultSection.hidden = false;
 
   return scenario;
@@ -263,6 +266,131 @@ function renderComparison() {
   }
 
   section.hidden = comparedScenarios.length === 0;
+}
+
+// ---------------------------------------------------------------------------
+// Guardar escenarios en la base de datos (H3, T13)
+// ---------------------------------------------------------------------------
+
+const SCENARIOS_API_URL = 'api/escenarios.php';
+const MAX_NAME_LENGTH = 60; // VARCHAR(60), mismo límite que la API
+const SAVE_GENERIC_ERROR = 'No se ha podido guardar el escenario. Inténtalo de nuevo.';
+
+/**
+ * Valida el nombre para guardar: obligatorio y de 60 caracteres como máximo.
+ * Devuelve el mensaje de error o '' si es válido.
+ */
+function validateScenarioName(name) {
+  if (name === '') {
+    return 'Escribe un nombre para guardar el escenario.';
+  }
+  if (name.length > MAX_NAME_LENGTH) {
+    return `El nombre no puede tener más de ${MAX_NAME_LENGTH} caracteres.`;
+  }
+  return '';
+}
+
+/**
+ * Datos que se envían a la API. Solo los datos de entrada: el servidor
+ * vuelve a calcular el ahorro y los meses (AGENTS.md, apartado 4).
+ */
+function buildSavePayload(name, scenario) {
+  return {
+    nombre: name,
+    precio_vivienda: scenario.housePrice,
+    ingresos_mensuales: scenario.monthlyIncome,
+    gastos_mensuales: scenario.monthlyExpenses,
+  };
+}
+
+/**
+ * Envía el escenario a POST /api/escenarios.php.
+ * Devuelve { ok: true, scenario } con la fila guardada o { ok: false, message }.
+ */
+async function saveScenario(payload) {
+  try {
+    const response = await fetch(SCENARIOS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+
+    if (response.status === 201) {
+      return { ok: true, scenario: data };
+    }
+    // Los 400 traen un mensaje pensado para el usuario; el resto, mensaje genérico
+    const message = response.status === 400 && typeof data.error === 'string'
+      ? data.error
+      : SAVE_GENERIC_ERROR;
+    return { ok: false, message };
+  } catch (error) {
+    // Sin conexión o respuesta que no es JSON
+    return { ok: false, message: SAVE_GENERIC_ERROR };
+  }
+}
+
+/**
+ * Muestra el mensaje de guardado con su color de estado (siempre con texto).
+ */
+function showSaveMessage(message, isSuccess) {
+  const saveMessage = document.getElementById('save-message');
+  saveMessage.textContent = message;
+  saveMessage.classList.toggle('save-message--success', isSuccess);
+  saveMessage.classList.toggle('save-message--error', !isSuccess);
+  saveMessage.hidden = false;
+}
+
+/**
+ * Deja el botón de guardar listo para un resultado nuevo, o lo oculta si no hay resultado.
+ */
+function resetSaveControls(hideButton) {
+  const saveButton = document.getElementById('save-scenario');
+  const saveMessage = document.getElementById('save-message');
+
+  saveButton.hidden = hideButton;
+  saveButton.disabled = false;
+  saveButton.textContent = 'Guardar escenario';
+  saveMessage.hidden = true;
+  saveMessage.textContent = '';
+}
+
+/**
+ * Gestiona el clic en «Guardar escenario».
+ */
+async function handleSaveClick(event) {
+  const saveButton = event.currentTarget;
+  const nameInput = document.getElementById('scenario-name');
+  const name = nameInput.value.trim();
+
+  if (!lastScenario) {
+    return;
+  }
+
+  // El nombre solo es obligatorio al guardar
+  const nameError = validateScenarioName(name);
+  if (nameError) {
+    setFieldError('scenario-name', nameError);
+    nameInput.focus();
+    showSaveMessage('Revisa el nombre del escenario.', false);
+    return;
+  }
+  setFieldError('scenario-name', '');
+
+  saveButton.disabled = true;
+  saveButton.textContent = 'Guardando…';
+
+  const result = await saveScenario(buildSavePayload(name, lastScenario));
+
+  if (result.ok) {
+    saveButton.textContent = 'Escenario guardado';
+    showSaveMessage(`Escenario «${result.scenario.nombre}» guardado correctamente.`, true);
+  } else {
+    // Se puede volver a intentar
+    saveButton.disabled = false;
+    saveButton.textContent = 'Guardar escenario';
+    showSaveMessage(result.message, false);
+  }
 }
 
 // Campos numéricos validados; cada uno tiene su mensaje en el elemento «<id>-error»
@@ -347,6 +475,11 @@ function initSimulator() {
     event.currentTarget.textContent = 'Añadido a la comparación';
     renderComparison();
   });
+
+  // El nombre se corrige sin recalcular: al escribir se quita su error
+  document.getElementById('scenario-name').addEventListener('input', () => setFieldError('scenario-name', ''));
+
+  document.getElementById('save-scenario').addEventListener('click', handleSaveClick);
 
   document.getElementById('clear-comparison').addEventListener('click', () => {
     comparedScenarios = [];

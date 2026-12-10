@@ -151,6 +151,22 @@ input[aria-invalid="true"] {
   border: 2px solid var(--color-error);
 }
 
+/* --- Mensaje al guardar (T13) ---
+   Siempre con texto: verde de éxito (4,79:1) o rojo de error (4,62:1) sobre el fondo. */
+
+.save-message {
+  margin: 0.75rem 0 0;
+  font-weight: 600;
+}
+
+.save-message--success {
+  color: var(--color-success);
+}
+
+.save-message--error {
+  color: var(--color-error);
+}
+
 /* --- Comparación de escenarios (T12) --- */
 
 /* Botón secundario: borde y texto en el color principal (4,94:1 sobre el fondo) */

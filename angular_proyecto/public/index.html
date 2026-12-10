@@ -16,7 +16,9 @@
     <form id="scenario-form" class="scenario-form" novalidate>
       <div class="form-field">
         <label for="scenario-name">Nombre del escenario</label>
-        <input id="scenario-name" name="nombre" type="text" maxlength="60" autocomplete="off">
+        <input id="scenario-name" name="nombre" type="text" maxlength="60" autocomplete="off"
+               aria-describedby="scenario-name-error">
+        <p id="scenario-name-error" class="field-error" hidden></p>
       </div>
 
       <div class="form-field">
@@ -49,6 +51,9 @@
       <p id="result-message" class="result__message"></p>
       <p id="result-detail" class="result__detail"></p>
       <button id="add-to-comparison" type="button" class="button-secondary" hidden>Añadir a la comparación</button>
+      <!-- Guardar en la base de datos (H3) -->
+      <button id="save-scenario" type="button" class="button-secondary" hidden>Guardar escenario</button>
+      <p id="save-message" class="save-message" hidden></p>
     </section>
 
     <!-- Comparación de dos escenarios (H2) -->
