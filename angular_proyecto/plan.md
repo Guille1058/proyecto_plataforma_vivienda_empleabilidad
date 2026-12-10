@@ -6,14 +6,18 @@
 
 ## Fase 1. Preparación
 
-- [ ] T1. Crear la estructura de carpetas de AGENTS.md (apartado 5) y `public/index.html` con el título del simulador.
+- [x] T1. Crear la estructura de carpetas de AGENTS.md (apartado 5) y `public/index.html` con el título del simulador.
   - Aceptación: `php -S localhost:8000 -t public` arranca y http://localhost:8000 muestra la página con el título «Simulador de ahorro para la entrada».
-- [ ] T2. Crear `public/css/estilos.css` con las variables de color de `:root` (apartado 6) y los estilos base mobile-first, enlazados desde index.html.
+  - Comprobado: `php -S localhost:8000 -t public` arranca (PHP 8.2.12); `curl http://localhost:8000` devuelve HTTP 200 con `<title>` y `<h1>` «Simulador de ahorro para la entrada». Existen skills/, public/css, public/js, api/, config/ y sql/ (vacías, git no las versiona hasta que tengan ficheros). Vista en navegador: pendiente de verificar por el equipo.
+- [x] T2. Crear `public/css/estilos.css` con las variables de color de `:root` (apartado 6) y los estilos base mobile-first, enlazados desde index.html.
   - Aceptación: en DevTools, el fondo de la página es `#F8FAFC` y `--color-primary` existe en `:root`.
-- [ ] T3. (Equipo) Decidir cómo se sirve `/api/escenarios.php` con `php -S … -t public` y anotar la decisión en AGENTS.md, apartado 5.
+  - Comprobado: con `php -S localhost:8000 -t public`, `curl` sirve index.html (HTTP 200, título y `<link>` a css/estilos.css) y css/estilos.css (HTTP 200, text/css) con `--color-bg: #F8FAFC` y `--color-primary: #2563EB` en `:root`; no hay códigos de color fuera de `:root`. Contraste calculado: texto/fondo 17,06:1, blanco/primario 5,17:1, enlace/fondo 4,94:1. Vista en DevTools: pendiente de verificar por el equipo.
+- [x] T3. (Equipo) Decidir cómo se sirve `/api/escenarios.php` con `php -S … -t public` y anotar la decisión en AGENTS.md, apartado 5.
   - Aceptación: AGENTS.md, apartado 5, deja escrita la ruta elegida y el equipo marca esta casilla. **Bloquea T7 y T8.**
+  - Comprobado: el equipo eligió mover la API a `public/api/escenarios.php` (config/ y sql/ quedan fuera de public/). Anotado en AGENTS.md apartados 5 y 8; carpeta `api/` movida a `public/api/`; rutas de T7 y T8 actualizadas. `php -S localhost:8000 -t public` sirve `/api/` (comprobado con curl).
 - [ ] T4. Crear la skill propia `skills/verificar-calculo/SKILL.md` con los casos A–D y los pasos para comprobarlos en navegador y en API.
   - Aceptación: el fichero existe, lista los casos A–D con sus resultados esperados y la skill queda documentada en AGENTS.md, apartado 12.
+  - Comprobado: existe `skills/verificar-calculo/SKILL.md` con frontmatter (name, description) y los 4 casos A–D; resultados esperados recalculados en Python y PHP (120, 150, 78, mensaje de error; dashboard 348/116; comparación 200/120). El `grep` de números sueltos que propone la skill detecta `0.10` en un fichero de prueba. Añadida en AGENTS.md apartado 12.
 
 ## Fase 2. Datos
 
@@ -21,9 +25,9 @@
   - Aceptación: `mysql -u root -p < sql/schema.sql` se ejecuta sin errores y `DESCRIBE escenarios;` muestra los 8 campos del modelo.
 - [ ] T6. (H3) Crear `config/db.php` con la conexión PDO; lee `DB_USER` y `DB_PASS` con `getenv()`.
   - Aceptación: `php -l config/db.php` sin errores; `grep -r "DB_PASS=" .` no encuentra ninguna contraseña escrita en el código.
-- [ ] T7. (H3) Crear `api/escenarios.php` con `GET` que lista los escenarios en JSON (200), con `declare(strict_types=1)` y sentencias preparadas.
+- [ ] T7. (H3) Crear `public/api/escenarios.php` con `GET` que lista los escenarios en JSON (200), con `declare(strict_types=1)` y sentencias preparadas.
   - Aceptación: `curl -s http://localhost:8000/api/escenarios.php` devuelve `[]` con la base vacía, o el JSON de los registros existentes. Depende de T3.
-- [ ] T8. (H3) Añadir a `api/escenarios.php` el `POST` que valida los datos, recalcula `ahorro_mensual` y `meses_necesarios` en PHP y guarda (201); responde 400 con datos inválidos y 405 con otros métodos.
+- [ ] T8. (H3) Añadir a `public/api/escenarios.php` el `POST` que valida los datos, recalcula `ahorro_mensual` y `meses_necesarios` en PHP y guarda (201); responde 400 con datos inválidos y 405 con otros métodos.
   - Aceptación: POST del caso A con `curl` (apartado 8) devuelve 201 y en MySQL `meses_necesarios = 120`; un POST del caso D devuelve 400 y no guarda nada. Depende de T3.
 
 ## Fase 3. Funcionalidades
