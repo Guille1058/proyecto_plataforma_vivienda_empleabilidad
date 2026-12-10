@@ -7,7 +7,7 @@
   --color-text: #0F172A;
   --color-primary: #2563EB;
   --color-error: #DC2626;
-  --color-success: #16A34A;
+  --color-success: #15803D; /* antes #16A34A: no llegaba a 4,5:1 */
   --color-accent: #F59E0B; /* solo decorativo, nunca para texto */
   --color-on-primary: #FFFFFF; /* texto blanco sobre el color principal */
 
@@ -104,8 +104,8 @@ input {
 }
 
 /* --- Resultado (T10) ---
-   El verde de éxito no llega a 4,5:1 sobre el fondo: el texto va en color normal
-   y el color de estado se usa solo en la barra lateral. */
+   El texto del resultado va en color normal y el color de estado se usa en la barra lateral
+   (azul si hay resultado, rojo si no se puede ahorrar). */
 
 .result {
   margin: 1.5rem 0;
