@@ -24,8 +24,9 @@
 
 ## Fase 2. Datos
 
-- [ ] T5. (H3) Crear `sql/schema.sql` con la base `simulador_ahorro` y la tabla `escenarios` (apartado 4).
+- [x] T5. (H3) Crear `sql/schema.sql` con la base `simulador_ahorro` y la tabla `escenarios` (apartado 4).
   - Aceptación: `mysql -u root -p < sql/schema.sql` se ejecuta sin errores y `DESCRIBE escenarios;` muestra los 8 campos del modelo.
+  - Comprobado: `mysql -u root < sql/schema.sql` (root sin contraseña en el XAMPP local, MariaDB 10.4.32) se ejecuta sin errores dos veces seguidas; `DESCRIBE simulador_ahorro.escenarios` muestra los 8 campos con sus tipos. En una transacción deshecha con ROLLBACK: el caso A se inserta (con `creado_en` automático) y se rechazan el caso D (ahorro −200), precio 0 y nombre NULL. La tabla queda vacía.
 - [ ] T6. (H3) Crear `config/db.php` con la conexión PDO; lee `DB_USER` y `DB_PASS` con `getenv()`.
   - Aceptación: `php -l config/db.php` sin errores; `grep -r "DB_PASS=" .` no encuentra ninguna contraseña escrita en el código.
 - [ ] T7. (H3) Crear `public/api/escenarios.php` con `GET` que lista los escenarios en JSON (200), con `declare(strict_types=1)` y sentencias preparadas.
