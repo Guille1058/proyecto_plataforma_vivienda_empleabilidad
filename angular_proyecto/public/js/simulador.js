@@ -8,6 +8,10 @@ const PURCHASE_COSTS_RATE = 0.10;  // gastos de compra
 // Mensaje exacto cuando no se puede ahorrar
 const NO_SAVINGS_MESSAGE = 'No es posible ahorrar con estos datos';
 
+// Máximos de las columnas DECIMAL (mismos límites que la API)
+const MAX_PRICE = 9999999999.99;  // DECIMAL(12,2)
+const MAX_MONTHLY = 99999999.99;  // DECIMAL(10,2)
+
 /**
  * Redondea un importe a céntimos.
  */
@@ -47,6 +51,41 @@ function calculateMonths(housePrice, monthlyIncome, monthlyExpenses) {
   const exactMonths = Math.round((requiredDownPayment / monthlySavings) * 1e6) / 1e6;
 
   return Math.ceil(exactMonths);
+}
+
+/**
+ * Valida los datos numéricos del formulario (T11).
+ * Recibe números (NaN si el campo está vacío o no es un número) y devuelve un objeto
+ * { idDelCampo: mensaje } con los errores encontrados. Sin errores devuelve {}.
+ */
+function validateScenarioInput(housePrice, monthlyIncome, monthlyExpenses) {
+  const errors = {};
+
+  if (!Number.isFinite(housePrice)) {
+    errors['house-price'] = 'Introduce el precio de la vivienda.';
+  } else if (housePrice <= 0) {
+    errors['house-price'] = 'El precio de la vivienda debe ser mayor que 0.';
+  } else if (housePrice > MAX_PRICE) {
+    errors['house-price'] = 'El precio de la vivienda es demasiado grande.';
+  }
+
+  if (!Number.isFinite(monthlyIncome)) {
+    errors['monthly-income'] = 'Introduce tus ingresos mensuales.';
+  } else if (monthlyIncome < 0) {
+    errors['monthly-income'] = 'Los ingresos mensuales no pueden ser negativos.';
+  } else if (monthlyIncome > MAX_MONTHLY) {
+    errors['monthly-income'] = 'Los ingresos mensuales son demasiado grandes.';
+  }
+
+  if (!Number.isFinite(monthlyExpenses)) {
+    errors['monthly-expenses'] = 'Introduce tus gastos mensuales.';
+  } else if (monthlyExpenses < 0) {
+    errors['monthly-expenses'] = 'Los gastos mensuales no pueden ser negativos.';
+  } else if (monthlyExpenses > MAX_MONTHLY) {
+    errors['monthly-expenses'] = 'Los gastos mensuales son demasiado grandes.';
+  }
+
+  return errors;
 }
 
 // ---------------------------------------------------------------------------
@@ -123,8 +162,45 @@ function showResult(housePrice, monthlyIncome, monthlyExpenses) {
   resultSection.hidden = false;
 }
 
+// Campos numéricos validados; cada uno tiene su mensaje en el elemento «<id>-error»
+const VALIDATED_FIELD_IDS = ['house-price', 'monthly-income', 'monthly-expenses'];
+
 /**
- * Conecta el formulario con el cálculo. Solo se ejecuta en el navegador.
+ * Muestra u oculta el error de un campo y marca el campo con aria-invalid.
+ */
+function setFieldError(fieldId, message) {
+  const input = document.getElementById(fieldId);
+  const errorElement = document.getElementById(`${fieldId}-error`);
+
+  if (message) {
+    errorElement.textContent = message;
+    errorElement.hidden = false;
+    input.setAttribute('aria-invalid', 'true');
+  } else {
+    errorElement.textContent = '';
+    errorElement.hidden = true;
+    input.removeAttribute('aria-invalid');
+  }
+}
+
+/**
+ * Pinta todos los errores de validación. Devuelve true si no hay ninguno.
+ * Si hay errores, lleva el foco al primer campo incorrecto.
+ */
+function showValidationErrors(errors) {
+  VALIDATED_FIELD_IDS.forEach((fieldId) => setFieldError(fieldId, errors[fieldId]));
+
+  const firstInvalidId = VALIDATED_FIELD_IDS.find((fieldId) => errors[fieldId]);
+  if (firstInvalidId) {
+    document.getElementById(firstInvalidId).focus();
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Conecta el formulario con la validación y el cálculo. Solo se ejecuta en el navegador.
  */
 function initSimulator() {
   const form = document.getElementById('scenario-form');
@@ -133,6 +209,11 @@ function initSimulator() {
     return;
   }
 
+  // Al corregir un campo se quita su mensaje de error
+  VALIDATED_FIELD_IDS.forEach((fieldId) => {
+    document.getElementById(fieldId).addEventListener('input', () => setFieldError(fieldId, ''));
+  });
+
   form.addEventListener('submit', (event) => {
     event.preventDefault();
 
@@ -140,8 +221,10 @@ function initSimulator() {
     const monthlyIncome = readNumberField(document.getElementById('monthly-income'));
     const monthlyExpenses = readNumberField(document.getElementById('monthly-expenses'));
 
-    // La validación completa con mensajes de error se añade en T11
-    if ([housePrice, monthlyIncome, monthlyExpenses].some(Number.isNaN)) {
+    const errors = validateScenarioInput(housePrice, monthlyIncome, monthlyExpenses);
+
+    // Con errores no se calcula y se oculta cualquier resultado anterior
+    if (!showValidationErrors(errors)) {
       document.getElementById('result').hidden = true;
       return;
     }

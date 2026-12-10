@@ -137,3 +137,16 @@ input {
 .result--error .result__message {
   color: var(--color-error);
 }
+
+/* --- Errores de validación (T11) ---
+   Siempre con texto, no solo color. El rojo de error da 4,62:1 sobre el fondo. */
+
+.field-error {
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
