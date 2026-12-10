@@ -10,7 +10,39 @@
 <body>
   <main>
     <h1>Simulador de ahorro para la entrada</h1>
-    <!-- El formulario del simulador (H1) se añade en T10 -->
+    <p>Calcula cuántos meses tardarías en reunir la entrada y los gastos de compra de tu primera vivienda.</p>
+
+    <!-- Formulario del simulador (H1) -->
+    <form id="scenario-form" class="scenario-form" novalidate>
+      <div class="form-field">
+        <label for="scenario-name">Nombre del escenario</label>
+        <input id="scenario-name" name="nombre" type="text" maxlength="60" autocomplete="off">
+      </div>
+
+      <div class="form-field">
+        <label for="house-price">Precio de la vivienda (€)</label>
+        <input id="house-price" name="precio_vivienda" type="number" inputmode="decimal" min="0" step="0.01">
+      </div>
+
+      <div class="form-field">
+        <label for="monthly-income">Ingresos mensuales (€)</label>
+        <input id="monthly-income" name="ingresos_mensuales" type="number" inputmode="decimal" min="0" step="0.01">
+      </div>
+
+      <div class="form-field">
+        <label for="monthly-expenses">Gastos mensuales (€)</label>
+        <input id="monthly-expenses" name="gastos_mensuales" type="number" inputmode="decimal" min="0" step="0.01">
+      </div>
+
+      <button type="submit">Calcular</button>
+    </form>
+
+    <!-- Resultado del cálculo; aria-live para que los lectores de pantalla lo anuncien -->
+    <section id="result" class="result" aria-live="polite" hidden>
+      <h2 class="result__title">Resultado</h2>
+      <p id="result-message" class="result__message"></p>
+      <p id="result-detail" class="result__detail"></p>
+    </section>
   </main>
 </body>
 </html>

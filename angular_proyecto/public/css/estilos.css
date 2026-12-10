@@ -67,3 +67,73 @@ input:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* --- Formulario del simulador (T10) --- */
+
+.scenario-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: var(--min-touch);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-text);
+  border-radius: 8px;
+  background-color: var(--color-on-primary);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.scenario-form button {
+  width: 100%;
+  font-weight: 600;
+}
+
+/* --- Resultado (T10) ---
+   El verde de éxito no llega a 4,5:1 sobre el fondo: el texto va en color normal
+   y el color de estado se usa solo en la barra lateral. */
+
+.result {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.result__title {
+  font-size: 1.125rem;
+  margin: 0 0 0.5rem;
+}
+
+.result__message {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.result__detail {
+  margin: 0;
+}
+
+.result--error {
+  border-left-color: var(--color-error);
+}
+
+.result--error .result__message {
+  color: var(--color-error);
+}

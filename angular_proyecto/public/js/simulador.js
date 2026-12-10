@@ -48,3 +48,108 @@ function calculateMonths(housePrice, monthlyIncome, monthlyExpenses) {
 
   return Math.ceil(exactMonths);
 }
+
+// ---------------------------------------------------------------------------
+// Interfaz del simulador (H1): lee el formulario y muestra el resultado.
+// ---------------------------------------------------------------------------
+
+const currencyFormatter = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR',
+  minimumFractionDigits: 0, // «60.000 €»; los céntimos solo aparecen si los hay
+  maximumFractionDigits: 2,
+});
+
+/**
+ * Formatea un importe en euros con formato español (p. ej. «60.000 €»).
+ */
+function formatCurrency(amount) {
+  return currencyFormatter.format(amount);
+}
+
+/**
+ * Convierte meses en un texto legible: «120 meses (10 años)», «78 meses (6 años y 6 meses)».
+ */
+function formatMonths(months) {
+  const monthsLabel = months === 1 ? '1 mes' : `${months} meses`;
+  const years = Math.floor(months / 12);
+  const remainingMonths = months % 12;
+
+  if (years === 0) {
+    return monthsLabel;
+  }
+
+  const yearsLabel = years === 1 ? '1 año' : `${years} años`;
+  const restLabel = remainingMonths === 0
+    ? ''
+    : ` y ${remainingMonths === 1 ? '1 mes' : `${remainingMonths} meses`}`;
+
+  return `${monthsLabel} (${yearsLabel}${restLabel})`;
+}
+
+/**
+ * Lee un campo numérico del formulario. Devuelve NaN si está vacío o no es un número.
+ */
+function readNumberField(input) {
+  return input.value.trim() === '' ? Number.NaN : Number(input.value);
+}
+
+/**
+ * Muestra el resultado del cálculo en la sección #result.
+ * Solo usa textContent: nunca se inserta HTML con datos del usuario.
+ */
+function showResult(housePrice, monthlyIncome, monthlyExpenses) {
+  const resultSection = document.getElementById('result');
+  const resultMessage = document.getElementById('result-message');
+  const resultDetail = document.getElementById('result-detail');
+
+  const months = calculateMonths(housePrice, monthlyIncome, monthlyExpenses);
+
+  if (months === null) {
+    resultSection.classList.add('result--error');
+    resultMessage.textContent = NO_SAVINGS_MESSAGE;
+    resultDetail.textContent = 'Tus gastos son iguales o mayores que tus ingresos.';
+  } else {
+    const monthlySavings = calculateMonthlySavings(monthlyIncome, monthlyExpenses);
+    const requiredDownPayment = calculateRequiredDownPayment(housePrice);
+
+    resultSection.classList.remove('result--error');
+    resultMessage.textContent = `Necesitarás ${formatMonths(months)} para reunir la entrada.`;
+    resultDetail.textContent =
+      `Entrada y gastos de compra: ${formatCurrency(requiredDownPayment)}. ` +
+      `Ahorro mensual: ${formatCurrency(monthlySavings)}.`;
+  }
+
+  resultSection.hidden = false;
+}
+
+/**
+ * Conecta el formulario con el cálculo. Solo se ejecuta en el navegador.
+ */
+function initSimulator() {
+  const form = document.getElementById('scenario-form');
+
+  if (!form) {
+    return;
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const housePrice = readNumberField(document.getElementById('house-price'));
+    const monthlyIncome = readNumberField(document.getElementById('monthly-income'));
+    const monthlyExpenses = readNumberField(document.getElementById('monthly-expenses'));
+
+    // La validación completa con mensajes de error se añade en T11
+    if ([housePrice, monthlyIncome, monthlyExpenses].some(Number.isNaN)) {
+      document.getElementById('result').hidden = true;
+      return;
+    }
+
+    showResult(housePrice, monthlyIncome, monthlyExpenses);
+  });
+}
+
+if (typeof document !== 'undefined') {
+  initSimulator();
+}
