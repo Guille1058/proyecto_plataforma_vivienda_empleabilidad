@@ -385,11 +385,110 @@ async function handleSaveClick(event) {
   if (result.ok) {
     saveButton.textContent = 'Escenario guardado';
     showSaveMessage(`Escenario «${result.scenario.nombre}» guardado correctamente.`, true);
+    // El nuevo escenario aparece en la lista de guardados (T14)
+    await loadSavedScenarios();
   } else {
     // Se puede volver a intentar
     saveButton.disabled = false;
     saveButton.textContent = 'Guardar escenario';
     showSaveMessage(result.message, false);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Lista de escenarios guardados (H3, T14)
+// ---------------------------------------------------------------------------
+
+const SAVED_EMPTY_MESSAGE = 'Todavía no has guardado ningún escenario.';
+const SAVED_LOAD_ERROR = 'No se han podido cargar los escenarios guardados. Recarga la página para intentarlo de nuevo.';
+
+/**
+ * Convierte la fecha de MySQL («2026-12-10 19:15:11») en «10/12/2026 19:15».
+ * Si no tiene ese formato, la devuelve tal cual.
+ */
+function formatSavedDate(dateText) {
+  const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(dateText));
+  if (!match) {
+    return String(dateText);
+  }
+  const [, year, month, day, hours, minutes] = match;
+  return `${day}/${month}/${year} ${hours}:${minutes}`;
+}
+
+/**
+ * Pide los escenarios a GET /api/escenarios.php.
+ * Devuelve { ok: true, scenarios } o { ok: false } si falla la petición o la respuesta.
+ */
+async function fetchSavedScenarios() {
+  try {
+    const response = await fetch(SCENARIOS_API_URL);
+    if (!response.ok) {
+      return { ok: false };
+    }
+    const data = await response.json();
+    return Array.isArray(data) ? { ok: true, scenarios: data } : { ok: false };
+  } catch (error) {
+    return { ok: false };
+  }
+}
+
+/**
+ * Crea la tarjeta de un escenario guardado. Solo textContent: los datos vienen de la base de datos.
+ */
+function createSavedCard(row) {
+  const item = document.createElement('li');
+  item.className = 'saved-card';
+
+  const title = document.createElement('h3');
+  title.className = 'comparison-card__title';
+  title.textContent = String(row.nombre);
+
+  const months = document.createElement('p');
+  months.className = 'comparison-card__months';
+  months.textContent = formatMonths(Number(row.meses_necesarios));
+
+  const detail = document.createElement('p');
+  detail.className = 'comparison-card__detail';
+  detail.textContent =
+    `Vivienda: ${formatCurrency(Number(row.precio_vivienda))}. ` +
+    `Ingresos: ${formatCurrency(Number(row.ingresos_mensuales))}. ` +
+    `Gastos: ${formatCurrency(Number(row.gastos_mensuales))}. ` +
+    `Ahorro: ${formatCurrency(Number(row.ahorro_mensual))}/mes.`;
+
+  const date = document.createElement('p');
+  date.className = 'comparison-card__detail';
+  date.textContent = `Guardado el ${formatSavedDate(row.creado_en)}.`;
+
+  item.append(title, months, detail, date);
+  return item;
+}
+
+/**
+ * Carga y pinta la lista de escenarios guardados (más recientes primero, como los devuelve la API).
+ */
+async function loadSavedScenarios() {
+  const list = document.getElementById('saved-list');
+  const status = document.getElementById('saved-status');
+
+  const result = await fetchSavedScenarios();
+
+  status.classList.toggle('saved__status--error', !result.ok);
+
+  if (!result.ok) {
+    list.replaceChildren();
+    status.textContent = SAVED_LOAD_ERROR;
+    status.hidden = false;
+    return;
+  }
+
+  list.replaceChildren(...result.scenarios.map(createSavedCard));
+
+  if (result.scenarios.length === 0) {
+    status.textContent = SAVED_EMPTY_MESSAGE;
+    status.hidden = false;
+  } else {
+    status.textContent = '';
+    status.hidden = true;
   }
 }
 
@@ -485,6 +584,9 @@ function initSimulator() {
     comparedScenarios = [];
     renderComparison();
   });
+
+  // Escenarios guardados al abrir la página (T14)
+  loadSavedScenarios();
 }
 
 if (typeof document !== 'undefined') {

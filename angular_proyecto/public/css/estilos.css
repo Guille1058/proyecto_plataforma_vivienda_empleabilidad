@@ -193,7 +193,8 @@ input[aria-invalid="true"] {
   gap: 1rem;
 }
 
-.comparison-card {
+.comparison-card,
+.saved-card {
   padding: 1rem;
   border: 2px solid transparent;
   border-radius: var(--radius-card);
@@ -231,9 +232,30 @@ input[aria-invalid="true"] {
   font-weight: 600;
 }
 
-/* Escritorio: las dos tarjetas lado a lado */
+/* --- Escenarios guardados (T14) ---
+   Reutiliza el aspecto de las tarjetas de la comparación (.comparison-card__*). */
+
+.saved {
+  margin: 1.5rem 0;
+}
+
+.saved__list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved__status--error {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* Escritorio: las tarjetas en dos columnas */
 @media (min-width: 768px) {
-  .comparison__list {
+  .comparison__list,
+  .saved__list {
     grid-template-columns: 1fr 1fr;
   }
 }
