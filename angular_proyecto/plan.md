@@ -9,8 +9,9 @@
 - [x] T1. Crear la estructura de carpetas de AGENTS.md (apartado 5) y `public/index.html` con el título del simulador.
   - Aceptación: `php -S localhost:8000 -t public` arranca y http://localhost:8000 muestra la página con el título «Simulador de ahorro para la entrada».
   - Comprobado: `php -S localhost:8000 -t public` arranca (PHP 8.2.12); `curl http://localhost:8000` devuelve HTTP 200 con `<title>` y `<h1>` «Simulador de ahorro para la entrada». Existen skills/, public/css, public/js, api/, config/ y sql/ (vacías, git no las versiona hasta que tengan ficheros). Vista en navegador: pendiente de verificar por el equipo.
-- [ ] T2. Crear `public/css/estilos.css` con las variables de color de `:root` (apartado 6) y los estilos base mobile-first, enlazados desde index.html.
+- [x] T2. Crear `public/css/estilos.css` con las variables de color de `:root` (apartado 6) y los estilos base mobile-first, enlazados desde index.html.
   - Aceptación: en DevTools, el fondo de la página es `#F8FAFC` y `--color-primary` existe en `:root`.
+  - Comprobado: con `php -S localhost:8000 -t public`, `curl` sirve index.html (HTTP 200, título y `<link>` a css/estilos.css) y css/estilos.css (HTTP 200, text/css) con `--color-bg: #F8FAFC` y `--color-primary: #2563EB` en `:root`; no hay códigos de color fuera de `:root`. Contraste calculado: texto/fondo 17,06:1, blanco/primario 5,17:1, enlace/fondo 4,94:1. Vista en DevTools: pendiente de verificar por el equipo.
 - [ ] T3. (Equipo) Decidir cómo se sirve `/api/escenarios.php` con `php -S … -t public` y anotar la decisión en AGENTS.md, apartado 5.
   - Aceptación: AGENTS.md, apartado 5, deja escrita la ruta elegida y el equipo marca esta casilla. **Bloquea T7 y T8.**
 - [ ] T4. Crear la skill propia `skills/verificar-calculo/SKILL.md` con los casos A–D y los pasos para comprobarlos en navegador y en API.
