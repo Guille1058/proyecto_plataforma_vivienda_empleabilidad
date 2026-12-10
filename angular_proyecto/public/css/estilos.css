@@ -179,7 +179,7 @@ input[aria-invalid="true"] {
   font-weight: 600;
 }
 
-.button-secondary:disabled {
+.button-secondary[aria-disabled="true"] {
   border-style: dashed;
   cursor: not-allowed;
 }

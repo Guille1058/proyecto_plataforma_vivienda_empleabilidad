@@ -28,21 +28,21 @@
       <div class="form-field">
         <label for="house-price">Precio de la vivienda (€)</label>
         <input id="house-price" name="precio_vivienda" type="number" inputmode="decimal" min="0" step="0.01"
-               aria-describedby="house-price-error">
+               required aria-describedby="house-price-error">
         <p id="house-price-error" class="field-error" hidden></p>
       </div>
 
       <div class="form-field">
         <label for="monthly-income">Ingresos mensuales (€)</label>
         <input id="monthly-income" name="ingresos_mensuales" type="number" inputmode="decimal" min="0" step="0.01"
-               aria-describedby="monthly-income-error">
+               required aria-describedby="monthly-income-error">
         <p id="monthly-income-error" class="field-error" hidden></p>
       </div>
 
       <div class="form-field">
         <label for="monthly-expenses">Gastos mensuales (€)</label>
         <input id="monthly-expenses" name="gastos_mensuales" type="number" inputmode="decimal" min="0" step="0.01"
-               aria-describedby="monthly-expenses-error">
+               required aria-describedby="monthly-expenses-error">
         <p id="monthly-expenses-error" class="field-error" hidden></p>
       </div>
 
@@ -50,8 +50,8 @@
     </form>
 
     <!-- Resultado del cálculo; aria-live para que los lectores de pantalla lo anuncien -->
-    <section id="result" class="result" aria-live="polite" hidden>
-      <h2 class="result__title">Resultado</h2>
+    <section id="result" class="result" aria-live="polite" aria-labelledby="result-title" hidden>
+      <h2 id="result-title" class="result__title">Resultado</h2>
       <p id="result-message" class="result__message"></p>
       <p id="result-detail" class="result__detail"></p>
       <button id="add-to-comparison" type="button" class="button-secondary" hidden>Añadir a la comparación</button>
@@ -61,8 +61,8 @@
     </section>
 
     <!-- Comparación de dos escenarios (H2) -->
-    <section id="comparison" class="comparison" aria-live="polite" hidden>
-      <h2>Comparación</h2>
+    <section id="comparison" class="comparison" aria-live="polite" aria-labelledby="comparison-title" hidden>
+      <h2 id="comparison-title">Comparación</h2>
       <div id="comparison-list" class="comparison__list"></div>
       <p id="comparison-summary" class="comparison__summary"></p>
       <button id="clear-comparison" type="button" class="button-secondary">Vaciar comparación</button>

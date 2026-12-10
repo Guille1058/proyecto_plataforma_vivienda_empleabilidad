@@ -155,6 +155,23 @@ function readNumberField(input) {
   return input.value.trim() === '' ? Number.NaN : Number(input.value);
 }
 
+/**
+ * Marca un botón como no disponible con aria-disabled en vez de disabled (T18):
+ * así sigue pudiendo tener el foco y el teclado no lo pierde al pulsarlo.
+ * Los lectores de pantalla lo anuncian como «no disponible».
+ */
+function setButtonUnavailable(button, unavailable) {
+  if (unavailable) {
+    button.setAttribute('aria-disabled', 'true');
+  } else {
+    button.removeAttribute('aria-disabled');
+  }
+}
+
+function isButtonUnavailable(button) {
+  return button.getAttribute('aria-disabled') === 'true';
+}
+
 // Estado de la página: último escenario calculado y escenarios en la comparación (H2)
 let lastScenario = null;
 let comparedScenarios = [];
@@ -200,7 +217,7 @@ function showResult(name, housePrice, monthlyIncome, monthlyExpenses) {
 
   // Solo se puede comparar o guardar un escenario con resultado
   addButton.hidden = scenario === null;
-  addButton.disabled = false;
+  setButtonUnavailable(addButton, false);
   addButton.textContent = 'Añadir a la comparación';
   resetSaveControls(scenario === null);
   resultSection.hidden = false;
@@ -349,7 +366,7 @@ function resetSaveControls(hideButton) {
   const saveMessage = document.getElementById('save-message');
 
   saveButton.hidden = hideButton;
-  saveButton.disabled = false;
+  setButtonUnavailable(saveButton, false);
   saveButton.textContent = 'Guardar escenario';
   saveMessage.hidden = true;
   saveMessage.textContent = '';
@@ -363,7 +380,8 @@ async function handleSaveClick(event) {
   const nameInput = document.getElementById('scenario-name');
   const name = nameInput.value.trim();
 
-  if (!lastScenario) {
+  // Sin resultado, ya guardado o guardándose: no se hace nada
+  if (!lastScenario || isButtonUnavailable(saveButton)) {
     return;
   }
 
@@ -377,7 +395,7 @@ async function handleSaveClick(event) {
   }
   setFieldError('scenario-name', '');
 
-  saveButton.disabled = true;
+  setButtonUnavailable(saveButton, true);
   saveButton.textContent = 'Guardando…';
 
   const result = await saveScenario(buildSavePayload(name, lastScenario));
@@ -389,7 +407,7 @@ async function handleSaveClick(event) {
     await loadSavedScenarios();
   } else {
     // Se puede volver a intentar
-    saveButton.disabled = false;
+    setButtonUnavailable(saveButton, false);
     saveButton.textContent = 'Guardar escenario';
     showSaveMessage(result.message, false);
   }
@@ -564,14 +582,15 @@ function initSimulator() {
     lastScenario = showResult(name, housePrice, monthlyIncome, monthlyExpenses);
   });
 
-  // Añade el último resultado a la comparación (H2); se desactiva para no añadirlo dos veces
+  // Añade el último resultado a la comparación (H2); queda no disponible para no añadirlo dos veces
   document.getElementById('add-to-comparison').addEventListener('click', (event) => {
-    if (!lastScenario) {
+    const addButton = event.currentTarget;
+    if (!lastScenario || isButtonUnavailable(addButton)) {
       return;
     }
     comparedScenarios = addToComparison(comparedScenarios, lastScenario);
-    event.currentTarget.disabled = true;
-    event.currentTarget.textContent = 'Añadido a la comparación';
+    setButtonUnavailable(addButton, true);
+    addButton.textContent = 'Añadido a la comparación';
     renderComparison();
   });
 
@@ -580,9 +599,20 @@ function initSimulator() {
 
   document.getElementById('save-scenario').addEventListener('click', handleSaveClick);
 
+  // Vaciar oculta la sección (y el propio botón): el foco pasa a un sitio útil (T18)
   document.getElementById('clear-comparison').addEventListener('click', () => {
     comparedScenarios = [];
     renderComparison();
+
+    const addButton = document.getElementById('add-to-comparison');
+    if (lastScenario && !addButton.hidden) {
+      // El resultado actual ya no está en la comparación: se puede volver a añadir
+      setButtonUnavailable(addButton, false);
+      addButton.textContent = 'Añadir a la comparación';
+      addButton.focus();
+    } else {
+      document.getElementById('scenario-name').focus();
+    }
   });
 
   // Escenarios guardados al abrir la página (T14)
