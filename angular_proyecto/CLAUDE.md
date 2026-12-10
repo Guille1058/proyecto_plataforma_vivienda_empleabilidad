@@ -270,8 +270,8 @@ Las skills están en `skills/`, una carpeta por skill con su `SKILL.md`. Cárgal
 | Skill | Cuándo usarla |
 |---|---|
 | `verificar-calculo` (propia, `skills/verificar-calculo/SKILL.md`) | En toda tarea que cree o cambie el cálculo, guarde escenarios o muestre estadísticas (T8, T9, T10, T12, T13, T15) y al repetir comprobaciones de tareas anteriores. Usa los casos A–D. |
-| *(pendiente)* | |
-| *(pendiente)* | |
+| `accessibility-review` (de terceros: plugin `design` de Anthropic, revisada; `skills/accessibility-review/SKILL.md`) | En T17 y T18, y al revisar cualquier pantalla nueva. Las reglas del apartado 6 mandan sobre la guía general (contraste > 4,5:1 en todo el texto). |
+| `revision-seguridad` (propia, `skills/revision-seguridad/SKILL.md`) | En T6, T7, T8, T13, T14 y T19, y siempre que se toque PHP o se pinten datos en el HTML. Comprueba el apartado 9 con comandos. |
 
 El detalle y el efecto de cada skill se documentan en `SKILLS.md`.
 
