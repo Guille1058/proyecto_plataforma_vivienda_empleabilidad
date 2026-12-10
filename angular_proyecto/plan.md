@@ -1,0 +1,60 @@
+# Plan del proyecto: Simulador de ahorro para la entrada
+
+> El agente lee este fichero junto con `AGENTS.md` al empezar cada sesión y trabaja solo en la **primera tarea sin marcar**.
+> Referencias: (H1)–(H4) = historias de usuario de AGENTS.md, apartado 1. Casos A–D = apartado 4.
+> Nota: la carpeta `angular_proyecto/` es un scaffold de Angular que no encaja con AGENTS.md (vanilla JS + PHP + MySQL). No se usa en este plan.
+
+## Fase 1. Preparación
+
+- [ ] T1. Crear la estructura de carpetas de AGENTS.md (apartado 5) y `public/index.html` con el título del simulador.
+  - Aceptación: `php -S localhost:8000 -t public` arranca y http://localhost:8000 muestra la página con el título «Simulador de ahorro para la entrada».
+- [ ] T2. Crear `public/css/estilos.css` con las variables de color de `:root` (apartado 6) y los estilos base mobile-first, enlazados desde index.html.
+  - Aceptación: en DevTools, el fondo de la página es `#F8FAFC` y `--color-primary` existe en `:root`.
+- [ ] T3. (Equipo) Decidir cómo se sirve `/api/escenarios.php` con `php -S … -t public` y anotar la decisión en AGENTS.md, apartado 5.
+  - Aceptación: AGENTS.md, apartado 5, deja escrita la ruta elegida y el equipo marca esta casilla. **Bloquea T7 y T8.**
+- [ ] T4. Crear la skill propia `skills/verificar-calculo/SKILL.md` con los casos A–D y los pasos para comprobarlos en navegador y en API.
+  - Aceptación: el fichero existe, lista los casos A–D con sus resultados esperados y la skill queda documentada en AGENTS.md, apartado 12.
+
+## Fase 2. Datos
+
+- [ ] T5. (H3) Crear `sql/schema.sql` con la base `simulador_ahorro` y la tabla `escenarios` (apartado 4).
+  - Aceptación: `mysql -u root -p < sql/schema.sql` se ejecuta sin errores y `DESCRIBE escenarios;` muestra los 8 campos del modelo.
+- [ ] T6. (H3) Crear `config/db.php` con la conexión PDO; lee `DB_USER` y `DB_PASS` con `getenv()`.
+  - Aceptación: `php -l config/db.php` sin errores; `grep -r "DB_PASS=" .` no encuentra ninguna contraseña escrita en el código.
+- [ ] T7. (H3) Crear `api/escenarios.php` con `GET` que lista los escenarios en JSON (200), con `declare(strict_types=1)` y sentencias preparadas.
+  - Aceptación: `curl -s http://localhost:8000/api/escenarios.php` devuelve `[]` con la base vacía, o el JSON de los registros existentes. Depende de T3.
+- [ ] T8. (H3) Añadir a `api/escenarios.php` el `POST` que valida los datos, recalcula `ahorro_mensual` y `meses_necesarios` en PHP y guarda (201); responde 400 con datos inválidos y 405 con otros métodos.
+  - Aceptación: POST del caso A con `curl` (apartado 8) devuelve 201 y en MySQL `meses_necesarios = 120`; un POST del caso D devuelve 400 y no guarda nada. Depende de T3.
+
+## Fase 3. Funcionalidades
+
+- [ ] T9. (H1) Crear `public/js/simulador.js` con las constantes `DOWN_PAYMENT_RATE` y `PURCHASE_COSTS_RATE` y las funciones `calculateMonths` y `calculateMonthlySavings`.
+  - Aceptación: en la consola del navegador, `calculateMonths(200000, 2000, 1500)` devuelve 120 y los casos B (150), C (78) y D (mensaje de error) coinciden con el apartado 4. Pendiente de verificar por el equipo si no se puede comprobar en consola.
+- [ ] T10. (H1) Añadir a `index.html` el formulario (nombre, precio, ingresos, gastos) con `<label>` visibles y el resultado en pantalla, incluido el mensaje «No es posible ahorrar con estos datos».
+  - Aceptación: introducir el caso A muestra «120 meses»; el caso D muestra el mensaje exacto; todos los campos tienen label asociado.
+- [ ] T11. (H1) Validar el formulario: campos obligatorios, precio > 0, ingresos y gastos ≥ 0, con mensajes de error en texto y color de error.
+  - Aceptación: enviar el formulario vacío o con precio 0 muestra un mensaje de error visible y no calcula.
+- [ ] T12. (H2) Permitir comparar dos escenarios en `index.html` y señalar cuál es el más realista (menos meses).
+  - Aceptación: con el mismo precio de 200.000 € y ahorros de 300 € y 500 €, la app muestra 200 y 120 meses y marca el de 500 € como más realista.
+- [ ] T13. (H3) Añadir el botón «Guardar escenario» en `index.html`, que envía el escenario a `POST /api/escenarios.php` con `fetch()` y JSON.
+  - Aceptación: guardar los casos A y B muestra un mensaje de éxito con texto; en MySQL aparecen 2 filas. Depende de T8.
+- [ ] T14. (H3) Mostrar en `index.html` la lista de escenarios guardados, cargada con `GET /api/escenarios.php` y pintada con `textContent`.
+  - Aceptación: tras guardar A y B, recargar la página muestra los dos escenarios en la lista. Depende de T7.
+- [ ] T15. (H4) Crear `public/dashboard.html` y `public/js/dashboard.js` con el total de escenarios, el total de meses y la media de meses.
+  - Aceptación: con A, B y C guardados se ven 3 escenarios, total 348 y media 116. Depende de T13 y T14.
+- [ ] T16. (H4) Dibujar en `dashboard.js` un gráfico de barras con `<canvas>` nativo, una barra por escenario con sus meses.
+  - Aceptación: con A, B y C se ven 3 barras de alturas proporcionales a 120, 150 y 78. Sin librerías externas (apartado 3). Pendiente de verificar por el equipo en navegador.
+
+## Fase 4. Diseño
+
+- [ ] T17. Aplicar el diseño de escritorio con `@media (min-width: 768px)`, botones de 44 × 44 px y tarjetas con `border-radius: 12px` y la sombra del apartado 6.
+  - Aceptación: a 375 px y a 1280 px todo es visible y usable, sin scroll horizontal. Pendiente de verificar por el equipo (DevTools).
+- [ ] T18. Revisar contraste y accesibilidad: cada par texto/fondo supera 4,5:1, focus visible, etiquetas en todos los campos y errores con texto (usar skill de accesibilidad si la hay).
+  - Aceptación: WebAIM Contrast Checker da más de 4,5:1 en todos los pares del apartado 6. Pendiente de verificar por el equipo. Anotar la skill usada en SKILLS.md.
+
+## Fase 5. Cierre
+
+- [ ] T19. Revisar seguridad y consola: no hay `innerHTML` con datos de usuario, no se muestran errores técnicos y no hay errores en consola en ninguna pantalla.
+  - Aceptación: `grep -rn "innerHTML" public/js` no muestra datos de usuario; forzar un error de base de datos devuelve el mensaje genérico; consola sin errores en rojo. Pendiente de verificar por el equipo para la consola.
+- [ ] T20. (Equipo) Completar `README.md` (instalación y arranque con los comandos del apartado 8) y `SKILLS.md` (cada skill con su efecto real). Repetir el arranque desde cero para comprobar el README.
+  - Aceptación: siguiendo solo el README se arranca la app; SKILLS.md tiene una fila por skill usada. `git log --oneline` muestra un commit por tarea.
