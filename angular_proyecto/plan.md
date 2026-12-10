@@ -24,19 +24,24 @@
 
 ## Fase 2. Datos
 
-- [ ] T5. (H3) Crear `sql/schema.sql` con la base `simulador_ahorro` y la tabla `escenarios` (apartado 4).
+- [x] T5. (H3) Crear `sql/schema.sql` con la base `simulador_ahorro` y la tabla `escenarios` (apartado 4).
   - Aceptación: `mysql -u root -p < sql/schema.sql` se ejecuta sin errores y `DESCRIBE escenarios;` muestra los 8 campos del modelo.
-- [ ] T6. (H3) Crear `config/db.php` con la conexión PDO; lee `DB_USER` y `DB_PASS` con `getenv()`.
+  - Comprobado: `mysql -u root < sql/schema.sql` (root sin contraseña en el XAMPP local, MariaDB 10.4.32) se ejecuta sin errores dos veces seguidas; `DESCRIBE simulador_ahorro.escenarios` muestra los 8 campos con sus tipos. En una transacción deshecha con ROLLBACK: el caso A se inserta (con `creado_en` automático) y se rechazan el caso D (ahorro −200), precio 0 y nombre NULL. La tabla queda vacía.
+- [x] T6. (H3) Crear `config/db.php` con la conexión PDO; lee `DB_USER` y `DB_PASS` con `getenv()`.
   - Aceptación: `php -l config/db.php` sin errores; `grep -r "DB_PASS=" .` no encuentra ninguna contraseña escrita en el código.
-- [ ] T7. (H3) Crear `public/api/escenarios.php` con `GET` que lista los escenarios en JSON (200), con `declare(strict_types=1)` y sentencias preparadas.
+  - Comprobado: `php -l config/db.php` → No syntax errors detected. Con `DB_USER=root DB_PASS=` (vacía) `getDbConnection()` conecta a `simulador_ahorro` y reutiliza la conexión. Con credenciales falsas o sin `DB_USER` devuelve «No se ha podido completar la operación» y el detalle (SQLSTATE 1045) solo va a `error_log()`. Skill `revision-seguridad`, puntos 2, 4 y 5 sin hallazgos; `grep -r "DB_PASS=" config public sql` sin coincidencias. T5 sigue correcta (8 columnas).
+- [x] T7. (H3) Crear `public/api/escenarios.php` con `GET` que lista los escenarios en JSON (200), con `declare(strict_types=1)` y sentencias preparadas.
   - Aceptación: `curl -s http://localhost:8000/api/escenarios.php` devuelve `[]` con la base vacía, o el JSON de los registros existentes. Depende de T3.
-- [ ] T8. (H3) Añadir a `public/api/escenarios.php` el `POST` que valida los datos, recalcula `ahorro_mensual` y `meses_necesarios` en PHP y guarda (201); responde 400 con datos inválidos y 405 con otros métodos.
+  - Comprobado: `php -l` sin errores en `public/api/escenarios.php` y `config/db.php`. `curl` con la base vacía → `[]`, HTTP 200, `Content-Type: application/json`. Con Caso A y Caso B insertados por `mysql` → JSON con ambos (números como número, más reciente primero); filas de prueba borradas después. `DELETE` → 405 con `Allow: GET`. Con credenciales falsas (`php -S` en 8001) → `{"error":"No se ha podido completar la operación"}` HTTP 500 y el SQLSTATE solo en el log. T1/T2 siguen respondiendo 200.
+- [x] T8. (H3) Añadir a `public/api/escenarios.php` el `POST` que valida los datos, recalcula `ahorro_mensual` y `meses_necesarios` en PHP y guarda (201); responde 400 con datos inválidos y 405 con otros métodos.
   - Aceptación: POST del caso A con `curl` (apartado 8) devuelve 201 y en MySQL `meses_necesarios = 120`; un POST del caso D devuelve 400 y no guarda nada. Depende de T3.
+  - Comprobado: `php -l` sin errores. Skill `verificar-calculo` por API y MySQL: A/B/C → 201 con 120/150/78 y D → 400 «No es posible ahorrar con estos datos» sin fila en MySQL; enviando `meses_necesarios=1` y `ahorro_mensual=9999` el servidor guarda 500/120. 400 con nombre vacío o de 61 caracteres, precio 0, ingresos −1, texto o booleano en importes, importe enorme, ahorro 0, JSON roto y cuerpo vacío; 60 «ñ» se aceptan. DELETE/PUT → 405 con `Allow: GET, POST`. Skill `revision-seguridad` (1, 4, 5, 6): solo `prepare`/`execute`; la inyección `x'); DROP TABLE…` se guarda como texto y la tabla sigue; `getMessage()` solo en `error_log()` salvo los mensajes de validación propios (400); `strict_types` en todos los PHP; log sin errores técnicos. GET de T7 sigue 200. Filas de prueba borradas (tabla vacía).
 
 ## Fase 3. Funcionalidades
 
-- [ ] T9. (H1) Crear `public/js/simulador.js` con las constantes `DOWN_PAYMENT_RATE` y `PURCHASE_COSTS_RATE` y las funciones `calculateMonths` y `calculateMonthlySavings`.
+- [x] T9. (H1) Crear `public/js/simulador.js` con las constantes `DOWN_PAYMENT_RATE` y `PURCHASE_COSTS_RATE` y las funciones `calculateMonths` y `calculateMonthlySavings`.
   - Aceptación: en la consola del navegador, `calculateMonths(200000, 2000, 1500)` devuelve 120 y los casos B (150), C (78) y D (mensaje de error) coinciden con el apartado 4. Pendiente de verificar por el equipo si no se puede comprobar en consola.
+  - Comprobado: skill `verificar-calculo` ejecutando `public/js/simulador.js` como script clásico en Node (sin instalar nada): A → 120, B → 150, C → 78, D → `null` (la interfaz mostrará `NO_SAVINGS_MESSAGE`, «No es posible ahorrar con estos datos»); comparación 300/500 €/mes → 200/120. 20.000 casos aleatorios en céntimos coinciden con un cálculo exacto en Python (`Decimal`): 0 diferencias. Con `php -S`, index.html (200) enlaza `js/simulador.js`, que se sirve (200, application/javascript); CSS y GET de la API siguen en 200. Porcentajes solo en las constantes; sin `var`, `onclick` ni `innerHTML`. Consola del navegador: pendiente de verificar por el equipo.
 - [ ] T10. (H1) Añadir a `index.html` el formulario (nombre, precio, ingresos, gastos) con `<label>` visibles y el resultado en pantalla, incluido el mensaje «No es posible ahorrar con estos datos».
   - Aceptación: introducir el caso A muestra «120 meses»; el caso D muestra el mensaje exacto; todos los campos tienen label asociado.
 - [ ] T11. (H1) Validar el formulario: campos obligatorios, precio > 0, ingresos y gastos ≥ 0, con mensajes de error en texto y color de error.
