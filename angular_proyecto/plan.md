@@ -39,8 +39,9 @@
 
 ## Fase 3. Funcionalidades
 
-- [ ] T9. (H1) Crear `public/js/simulador.js` con las constantes `DOWN_PAYMENT_RATE` y `PURCHASE_COSTS_RATE` y las funciones `calculateMonths` y `calculateMonthlySavings`.
+- [x] T9. (H1) Crear `public/js/simulador.js` con las constantes `DOWN_PAYMENT_RATE` y `PURCHASE_COSTS_RATE` y las funciones `calculateMonths` y `calculateMonthlySavings`.
   - Aceptación: en la consola del navegador, `calculateMonths(200000, 2000, 1500)` devuelve 120 y los casos B (150), C (78) y D (mensaje de error) coinciden con el apartado 4. Pendiente de verificar por el equipo si no se puede comprobar en consola.
+  - Comprobado: skill `verificar-calculo` ejecutando `public/js/simulador.js` como script clásico en Node (sin instalar nada): A → 120, B → 150, C → 78, D → `null` (la interfaz mostrará `NO_SAVINGS_MESSAGE`, «No es posible ahorrar con estos datos»); comparación 300/500 €/mes → 200/120. 20.000 casos aleatorios en céntimos coinciden con un cálculo exacto en Python (`Decimal`): 0 diferencias. Con `php -S`, index.html (200) enlaza `js/simulador.js`, que se sirve (200, application/javascript); CSS y GET de la API siguen en 200. Porcentajes solo en las constantes; sin `var`, `onclick` ni `innerHTML`. Consola del navegador: pendiente de verificar por el equipo.
 - [ ] T10. (H1) Añadir a `index.html` el formulario (nombre, precio, ingresos, gastos) con `<label>` visibles y el resultado en pantalla, incluido el mensaje «No es posible ahorrar con estos datos».
   - Aceptación: introducir el caso A muestra «120 meses»; el caso D muestra el mensaje exacto; todos los campos tienen label asociado.
 - [ ] T11. (H1) Validar el formulario: campos obligatorios, precio > 0, ingresos y gastos ≥ 0, con mensajes de error en texto y color de error.
