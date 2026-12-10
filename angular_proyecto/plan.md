@@ -30,8 +30,9 @@
 - [x] T6. (H3) Crear `config/db.php` con la conexión PDO; lee `DB_USER` y `DB_PASS` con `getenv()`.
   - Aceptación: `php -l config/db.php` sin errores; `grep -r "DB_PASS=" .` no encuentra ninguna contraseña escrita en el código.
   - Comprobado: `php -l config/db.php` → No syntax errors detected. Con `DB_USER=root DB_PASS=` (vacía) `getDbConnection()` conecta a `simulador_ahorro` y reutiliza la conexión. Con credenciales falsas o sin `DB_USER` devuelve «No se ha podido completar la operación» y el detalle (SQLSTATE 1045) solo va a `error_log()`. Skill `revision-seguridad`, puntos 2, 4 y 5 sin hallazgos; `grep -r "DB_PASS=" config public sql` sin coincidencias. T5 sigue correcta (8 columnas).
-- [ ] T7. (H3) Crear `public/api/escenarios.php` con `GET` que lista los escenarios en JSON (200), con `declare(strict_types=1)` y sentencias preparadas.
+- [x] T7. (H3) Crear `public/api/escenarios.php` con `GET` que lista los escenarios en JSON (200), con `declare(strict_types=1)` y sentencias preparadas.
   - Aceptación: `curl -s http://localhost:8000/api/escenarios.php` devuelve `[]` con la base vacía, o el JSON de los registros existentes. Depende de T3.
+  - Comprobado: `php -l` sin errores en `public/api/escenarios.php` y `config/db.php`. `curl` con la base vacía → `[]`, HTTP 200, `Content-Type: application/json`. Con Caso A y Caso B insertados por `mysql` → JSON con ambos (números como número, más reciente primero); filas de prueba borradas después. `DELETE` → 405 con `Allow: GET`. Con credenciales falsas (`php -S` en 8001) → `{"error":"No se ha podido completar la operación"}` HTTP 500 y el SQLSTATE solo en el log. T1/T2 siguen respondiendo 200.
 - [ ] T8. (H3) Añadir a `public/api/escenarios.php` el `POST` que valida los datos, recalcula `ahorro_mensual` y `meses_necesarios` en PHP y guarda (201); responde 400 con datos inválidos y 405 con otros métodos.
   - Aceptación: POST del caso A con `curl` (apartado 8) devuelve 201 y en MySQL `meses_necesarios = 120`; un POST del caso D devuelve 400 y no guarda nada. Depende de T3.
 
