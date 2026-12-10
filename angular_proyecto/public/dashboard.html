@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de escenarios · Simulador de ahorro para la entrada</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- simulador.js aporta la petición a la API y el formato de meses; dashboard.js, las estadísticas -->
+  <script src="js/simulador.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav class="page-nav" aria-label="Navegación">
+      <a href="index.html">← Volver al simulador</a>
+    </nav>
+
+    <h1>Dashboard de tus escenarios</h1>
+    <p>Resumen de los escenarios que has guardado.</p>
+
+    <!-- Estadísticas (H4) -->
+    <section class="dashboard-stats" aria-labelledby="stats-title">
+      <h2 id="stats-title">Estadísticas</h2>
+      <p id="stats-status" class="saved__status" aria-live="polite">Cargando estadísticas…</p>
+
+      <dl id="stats-list" class="stats" hidden>
+        <div class="stat-card">
+          <dt class="stat-card__label">Escenarios guardados</dt>
+          <dd id="stat-count" class="stat-card__value"></dd>
+        </div>
+        <div class="stat-card">
+          <dt class="stat-card__label">Total de meses</dt>
+          <dd id="stat-total-months" class="stat-card__value"></dd>
+        </div>
+        <div class="stat-card">
+          <dt class="stat-card__label">Media de meses</dt>
+          <dd id="stat-average-months" class="stat-card__value"></dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

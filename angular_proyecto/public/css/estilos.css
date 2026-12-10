@@ -259,3 +259,53 @@ input[aria-invalid="true"] {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* --- Navegación entre páginas (T15) ---
+   Enlace con zona táctil de 44 px de alto, en el color principal (4,94:1 sobre el fondo). */
+
+.page-nav {
+  margin-bottom: 0.5rem;
+}
+
+.page-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch);
+  font-weight: 600;
+}
+
+/* --- Dashboard: estadísticas (T15) --- */
+
+.dashboard-stats {
+  margin: 1.5rem 0;
+}
+
+/* Móvil: una tarjeta debajo de otra */
+.stats {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.stat-card {
+  padding: 1rem;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.stat-card__label {
+  font-weight: 600;
+}
+
+.stat-card__value {
+  margin: 0.25rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+/* Escritorio: las tres tarjetas en fila */
+@media (min-width: 768px) {
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
