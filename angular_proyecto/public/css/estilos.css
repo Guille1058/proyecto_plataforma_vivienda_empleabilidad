@@ -150,3 +150,74 @@ input {
 input[aria-invalid="true"] {
   border: 2px solid var(--color-error);
 }
+
+/* --- Comparación de escenarios (T12) --- */
+
+/* Botón secundario: borde y texto en el color principal (4,94:1 sobre el fondo) */
+.button-secondary {
+  margin-top: 1rem;
+  background-color: transparent;
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  font-weight: 600;
+}
+
+.button-secondary:disabled {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.comparison {
+  margin: 1.5rem 0;
+}
+
+/* Móvil: tarjetas una debajo de otra */
+.comparison__list {
+  display: grid;
+  gap: 1rem;
+}
+
+.comparison-card {
+  padding: 1rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.comparison-card__title {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere; /* nombres largos sin romper el ancho */
+}
+
+.comparison-card__months {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+}
+
+.comparison-card__detail {
+  margin: 0;
+}
+
+/* El más realista: borde y texto «✔ Más realista» en verde de éxito (4,79:1) */
+.comparison-card--best {
+  border-color: var(--color-success);
+}
+
+.comparison-card__badge {
+  margin: 0.5rem 0 0;
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.comparison__summary {
+  font-weight: 600;
+}
+
+/* Escritorio: las dos tarjetas lado a lado */
+@media (min-width: 768px) {
+  .comparison__list {
+    grid-template-columns: 1fr 1fr;
+  }
+}

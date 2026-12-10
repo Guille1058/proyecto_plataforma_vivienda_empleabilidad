@@ -88,6 +88,28 @@ function validateScenarioInput(housePrice, monthlyIncome, monthlyExpenses) {
   return errors;
 }
 
+// Número máximo de escenarios en la comparación (H2)
+const MAX_COMPARED_SCENARIOS = 2;
+
+/**
+ * Añade un escenario a la lista de comparación y devuelve la lista nueva.
+ * Si ya hay dos, se descarta el más antiguo. No modifica la lista original.
+ */
+function addToComparison(comparedScenarios, scenario) {
+  return [...comparedScenarios, scenario].slice(-MAX_COMPARED_SCENARIOS);
+}
+
+/**
+ * Compara dos escenarios por meses necesarios (H2).
+ * Devuelve 0 o 1 (índice del más realista, el de menos meses) o null si empatan.
+ */
+function findMostRealisticIndex(firstScenario, secondScenario) {
+  if (firstScenario.months === secondScenario.months) {
+    return null;
+  }
+  return firstScenario.months < secondScenario.months ? 0 : 1;
+}
+
 // ---------------------------------------------------------------------------
 // Interfaz del simulador (H1): lee el formulario y muestra el resultado.
 // ---------------------------------------------------------------------------
@@ -133,16 +155,23 @@ function readNumberField(input) {
   return input.value.trim() === '' ? Number.NaN : Number(input.value);
 }
 
+// Estado de la página: último escenario calculado y escenarios en la comparación (H2)
+let lastScenario = null;
+let comparedScenarios = [];
+
 /**
  * Muestra el resultado del cálculo en la sección #result.
+ * Devuelve el escenario calculado, o null si no se puede ahorrar.
  * Solo usa textContent: nunca se inserta HTML con datos del usuario.
  */
-function showResult(housePrice, monthlyIncome, monthlyExpenses) {
+function showResult(name, housePrice, monthlyIncome, monthlyExpenses) {
   const resultSection = document.getElementById('result');
   const resultMessage = document.getElementById('result-message');
   const resultDetail = document.getElementById('result-detail');
+  const addButton = document.getElementById('add-to-comparison');
 
   const months = calculateMonths(housePrice, monthlyIncome, monthlyExpenses);
+  let scenario = null;
 
   if (months === null) {
     resultSection.classList.add('result--error');
@@ -157,9 +186,83 @@ function showResult(housePrice, monthlyIncome, monthlyExpenses) {
     resultDetail.textContent =
       `Entrada y gastos de compra: ${formatCurrency(requiredDownPayment)}. ` +
       `Ahorro mensual: ${formatCurrency(monthlySavings)}.`;
+
+    scenario = {
+      // Sin nombre, se identifica por su ahorro (p. ej. «Ahorro de 300 €/mes»)
+      name: name || `Ahorro de ${formatCurrency(monthlySavings)}/mes`,
+      housePrice,
+      monthlySavings,
+      months,
+    };
   }
 
+  // Solo se puede comparar un escenario con resultado
+  addButton.hidden = scenario === null;
+  addButton.disabled = false;
+  addButton.textContent = 'Añadir a la comparación';
   resultSection.hidden = false;
+
+  return scenario;
+}
+
+/**
+ * Pinta el panel de comparación con tarjetas creadas con createElement/textContent.
+ */
+function renderComparison() {
+  const section = document.getElementById('comparison');
+  const list = document.getElementById('comparison-list');
+  const summary = document.getElementById('comparison-summary');
+
+  const mostRealisticIndex = comparedScenarios.length === MAX_COMPARED_SCENARIOS
+    ? findMostRealisticIndex(comparedScenarios[0], comparedScenarios[1])
+    : null;
+
+  const cards = comparedScenarios.map((scenario, index) => {
+    const card = document.createElement('article');
+    card.className = 'comparison-card';
+
+    const title = document.createElement('h3');
+    title.className = 'comparison-card__title';
+    title.textContent = scenario.name;
+
+    const months = document.createElement('p');
+    months.className = 'comparison-card__months';
+    months.textContent = formatMonths(scenario.months);
+
+    const detail = document.createElement('p');
+    detail.className = 'comparison-card__detail';
+    detail.textContent =
+      `Vivienda: ${formatCurrency(scenario.housePrice)}. ` +
+      `Ahorro: ${formatCurrency(scenario.monthlySavings)}/mes.`;
+
+    card.append(title, months, detail);
+
+    if (index === mostRealisticIndex) {
+      card.classList.add('comparison-card--best');
+      const badge = document.createElement('p');
+      badge.className = 'comparison-card__badge';
+      badge.textContent = '✔ Más realista';
+      card.append(badge);
+    }
+
+    return card;
+  });
+
+  list.replaceChildren(...cards);
+
+  if (comparedScenarios.length < MAX_COMPARED_SCENARIOS) {
+    summary.textContent = 'Calcula otro escenario y añádelo para compararlos.';
+  } else if (mostRealisticIndex === null) {
+    summary.textContent = 'Los dos escenarios tardan lo mismo en reunir la entrada.';
+  } else {
+    const best = comparedScenarios[mostRealisticIndex];
+    const other = comparedScenarios[1 - mostRealisticIndex];
+    summary.textContent =
+      `«${best.name}» es el más realista: reúnes la entrada ` +
+      `${formatMonths(other.months - best.months)} antes.`;
+  }
+
+  section.hidden = comparedScenarios.length === 0;
 }
 
 // Campos numéricos validados; cada uno tiene su mensaje en el elemento «<id>-error»
@@ -226,10 +329,28 @@ function initSimulator() {
     // Con errores no se calcula y se oculta cualquier resultado anterior
     if (!showValidationErrors(errors)) {
       document.getElementById('result').hidden = true;
+      lastScenario = null;
       return;
     }
 
-    showResult(housePrice, monthlyIncome, monthlyExpenses);
+    const name = document.getElementById('scenario-name').value.trim();
+    lastScenario = showResult(name, housePrice, monthlyIncome, monthlyExpenses);
+  });
+
+  // Añade el último resultado a la comparación (H2); se desactiva para no añadirlo dos veces
+  document.getElementById('add-to-comparison').addEventListener('click', (event) => {
+    if (!lastScenario) {
+      return;
+    }
+    comparedScenarios = addToComparison(comparedScenarios, lastScenario);
+    event.currentTarget.disabled = true;
+    event.currentTarget.textContent = 'Añadido a la comparación';
+    renderComparison();
+  });
+
+  document.getElementById('clear-comparison').addEventListener('click', () => {
+    comparedScenarios = [];
+    renderComparison();
   });
 }
 
